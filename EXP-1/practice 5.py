@@ -1,0 +1,5 @@
+s=input("enter any string: ")
+w=s.split()
+w.reverse()
+s=" ".join(w)
+print(f"reversed string {s}")
