@@ -1,0 +1,516 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "mount_file_id": "1fNwbPnAjibc2M86MxrGyEWTYlsfAAkl-",
+      "authorship_tag": "ABX9TyPuGzhjv78TCOu+T6z+YcMS",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/AadvikChawla/EDA--E2-TE2--25BDS0204/blob/main/4-aug-2026.pynb\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "from google.colab import drive\n",
+        "\n",
+        "\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "LwyWESq8gB0D"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import drive\n",
+        "drive.mount('/content/drive')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "3pKOwscygJvF",
+        "outputId": "e1aaa127-240f-4d91-b3be-ce25630ce97d"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Mounted at /content/drive\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "test = pd.read_csv(\"/content/drive/MyDrive/Colab Notebooks/fraudTest.csv\")\n",
+        "print(test.head(2))\n",
+        "train = pd.read_csv(\"/content/drive/MyDrive/Colab Notebooks/fraudTrain.csv\")\n",
+        "print(train.head(2))\n",
+        "\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "uLNlOC6uhGVB",
+        "outputId": "b67bda00-95a6-4174-92be-377602fb8a0b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "   Unnamed: 0 trans_date_trans_time            cc_num               merchant  \\\n",
+            "0           0   2020-06-21 12:14:25  2291163933867244  fraud_Kirlin and Sons   \n",
+            "1           1   2020-06-21 12:14:33  3573030041201292   fraud_Sporer-Keebler   \n",
+            "\n",
+            "        category    amt   first      last gender             street  ...  \\\n",
+            "0  personal_care   2.86    Jeff   Elliott      M  351 Darlene Green  ...   \n",
+            "1  personal_care  29.84  Joanne  Williams      F   3638 Marsh Union  ...   \n",
+            "\n",
+            "       lat      long  city_pop                     job         dob  \\\n",
+            "0  33.9659  -80.9355    333497     Mechanical engineer  1968-03-19   \n",
+            "1  40.3207 -110.4360       302  Sales professional, IT  1990-01-17   \n",
+            "\n",
+            "                          trans_num   unix_time  merch_lat  merch_long  \\\n",
+            "0  2da90c7d74bd46a0caf3777415b3ebd3  1371816865  33.986391  -81.200714   \n",
+            "1  324cc204407e99f51b0d6ca0055005e7  1371816873  39.450498 -109.960431   \n",
+            "\n",
+            "   is_fraud  \n",
+            "0         0  \n",
+            "1         0  \n",
+            "\n",
+            "[2 rows x 23 columns]\n",
+            "   Unnamed: 0 trans_date_trans_time            cc_num  \\\n",
+            "0           0   2019-01-01 00:00:18  2703186189652095   \n",
+            "1           1   2019-01-01 00:00:44      630423337322   \n",
+            "\n",
+            "                          merchant     category  ...  \\\n",
+            "0       fraud_Rippin, Kub and Mann     misc_net  ...   \n",
+            "1  fraud_Heller, Gutmann and Zieme  grocery_pos  ...   \n",
+            "\n",
+            "                          trans_num   unix_time  merch_lat  merch_long  \\\n",
+            "0  0b242abb623afc578575680df30655b9  1325376018  36.011293  -82.048315   \n",
+            "1  1f76529f8574734946361c461b024d99  1325376044  49.159047 -118.186462   \n",
+            "\n",
+            "  is_fraud  \n",
+            "0        0  \n",
+            "1        0  \n",
+            "\n",
+            "[2 rows x 23 columns]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "436fc2f3",
+        "outputId": "a8c09796-be76-43ff-d014-5766ee958a86"
+      },
+      "source": [
+        "from sklearn.preprocessing import MinMaxScaler, StandardScaler\n",
+        "\n",
+        "print(\"original dataset---\\n\", train.head(3))\n",
+        "\n",
+        "# Min-Max scaling\n",
+        "min_max_scaler = MinMaxScaler()\n",
+        "train_min_max_scaled = pd.DataFrame(min_max_scaler.fit_transform(train[['amt']]), columns=['amt'])\n",
+        "print(\"\\nMin-Max scaled 'amt' column:\\n\", train_min_max_scaled.head(3))\n",
+        "\n",
+        "# Z-score standardization\n",
+        "standard_scaler = StandardScaler()\n",
+        "train_z_scaled = pd.DataFrame(standard_scaler.fit_transform(train[['amt']]), columns=['amt'])\n",
+        "print(\"\\nZ-score standardized 'amt' column:\\n\", train_z_scaled.head(3))"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "original dataset---\n",
+            "    Unnamed: 0 trans_date_trans_time            cc_num  \\\n",
+            "0           0   2019-01-01 00:00:18  2703186189652095   \n",
+            "1           1   2019-01-01 00:00:44      630423337322   \n",
+            "2           2   2019-01-01 00:00:51    38859492057661   \n",
+            "\n",
+            "                          merchant       category     amt      first     last  \\\n",
+            "0       fraud_Rippin, Kub and Mann       misc_net    4.97   Jennifer    Banks   \n",
+            "1  fraud_Heller, Gutmann and Zieme    grocery_pos  107.23  Stephanie     Gill   \n",
+            "2             fraud_Lind-Buckridge  entertainment  220.11     Edward  Sanchez   \n",
+            "\n",
+            "  gender                        street  ...      long city_pop  \\\n",
+            "0      F                561 Perry Cove  ...  -81.1781     3495   \n",
+            "1      F  43039 Riley Greens Suite 393  ... -118.2105      149   \n",
+            "2      M      594 White Dale Suite 530  ... -112.2620     4154   \n",
+            "\n",
+            "                                 job         dob  \\\n",
+            "0          Psychologist, counselling  1988-03-09   \n",
+            "1  Special educational needs teacher  1978-06-21   \n",
+            "2        Nature conservation officer  1962-01-19   \n",
+            "\n",
+            "                          trans_num   unix_time  merch_lat  merch_long  \\\n",
+            "0  0b242abb623afc578575680df30655b9  1325376018  36.011293  -82.048315   \n",
+            "1  1f76529f8574734946361c461b024d99  1325376044  49.159047 -118.186462   \n",
+            "2  a1a22d70485983eac12b5b88dad1cf95  1325376051  43.150704 -112.154481   \n",
+            "\n",
+            "  is_fraud  coordssum  \n",
+            "0        0   -45.0993  \n",
+            "1        0   -69.3227  \n",
+            "2        0   -70.0812  \n",
+            "\n",
+            "[3 rows x 24 columns]\n",
+            "\n",
+            "Min-Max scaled 'amt' column:\n",
+            "         amt\n",
+            "0  0.000137\n",
+            "1  0.003670\n",
+            "2  0.007569\n",
+            "\n",
+            "Z-score standardized 'amt' column:\n",
+            "         amt\n",
+            "0 -0.407826\n",
+            "1  0.230039\n",
+            "2  0.934149\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "4a030c77",
+        "outputId": "b3861261-7e86-432a-de9b-e5bc6a69fa27"
+      },
+      "source": [
+        "train['bin_amt'] = pd.cut(train['amt'], bins=5)\n",
+        "category = train['bin_amt']\n",
+        "print(category)\n",
+        "print(train['bin_amt'].head())"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "0          (-27.948, 5790.58]\n",
+            "1          (-27.948, 5790.58]\n",
+            "2          (-27.948, 5790.58]\n",
+            "3          (-27.948, 5790.58]\n",
+            "4          (-27.948, 5790.58]\n",
+            "                  ...        \n",
+            "1296670    (-27.948, 5790.58]\n",
+            "1296671    (-27.948, 5790.58]\n",
+            "1296672    (-27.948, 5790.58]\n",
+            "1296673    (-27.948, 5790.58]\n",
+            "1296674    (-27.948, 5790.58]\n",
+            "Name: bin_amt, Length: 1296675, dtype: category\n",
+            "Categories (5, interval[float64, right]): [(-27.948, 5790.58] < (5790.58, 11580.16] <\n",
+            "                                           (11580.16, 17369.74] < (17369.74, 23159.32] <\n",
+            "                                           (23159.32, 28948.9]]\n",
+            "0    (-27.948, 5790.58]\n",
+            "1    (-27.948, 5790.58]\n",
+            "2    (-27.948, 5790.58]\n",
+            "3    (-27.948, 5790.58]\n",
+            "4    (-27.948, 5790.58]\n",
+            "Name: bin_amt, dtype: category\n",
+            "Categories (5, interval[float64, right]): [(-27.948, 5790.58] < (5790.58, 11580.16] <\n",
+            "                                           (11580.16, 17369.74] < (17369.74, 23159.32] <\n",
+            "                                           (23159.32, 28948.9]]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "pd.value_counts(category)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 327
+        },
+        "id": "wCUIJPlJo_eu",
+        "outputId": "ec11f4d8-1deb-4b73-d605-7d41bfdb8486"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_1385/2654243906.py:1: FutureWarning: pandas.value_counts is deprecated and will be removed in a future version. Use pd.Series(obj).value_counts() instead.\n",
+            "  pd.value_counts(category)\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "bin_amt\n",
+              "(-27.948, 5790.58]      1296572\n",
+              "(5790.58, 11580.16]          77\n",
+              "(11580.16, 17369.74]         20\n",
+              "(23159.32, 28948.9]           5\n",
+              "(17369.74, 23159.32]          1\n",
+              "Name: count, dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>count</th>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>bin_amt</th>\n",
+              "      <th></th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>(-27.948, 5790.58]</th>\n",
+              "      <td>1296572</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>(5790.58, 11580.16]</th>\n",
+              "      <td>77</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>(11580.16, 17369.74]</th>\n",
+              "      <td>20</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>(23159.32, 28948.9]</th>\n",
+              "      <td>5</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>(17369.74, 23159.32]</th>\n",
+              "      <td>1</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 16
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "bin_names = ['lowest', 'low', 'med', 'high', 'highest']\n",
+        "cat = pd.cut(train['amt'], 5, labels = bin_names)\n",
+        "print(cat)\n",
+        "pd.value_counts(cat)\n",
+        "import numpy as np\n",
+        "print(np.random.rand(40))\n",
+        "pd.cut(np.random.rand(42), 5, precision = 2)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "5DYcz2wfpPqW",
+        "outputId": "f933c273-47e2-4a34-f2d1-b2e486ca2b4d"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "0          lowest\n",
+            "1          lowest\n",
+            "2          lowest\n",
+            "3          lowest\n",
+            "4          lowest\n",
+            "            ...  \n",
+            "1296670    lowest\n",
+            "1296671    lowest\n",
+            "1296672    lowest\n",
+            "1296673    lowest\n",
+            "1296674    lowest\n",
+            "Name: amt, Length: 1296675, dtype: category\n",
+            "Categories (5, object): ['lowest' < 'low' < 'med' < 'high' < 'highest']\n",
+            "[0.06683841 0.65502543 0.53227436 0.41500692 0.09046533 0.4074066\n",
+            " 0.71304941 0.88366466 0.09009844 0.70911273 0.15855439 0.61564838\n",
+            " 0.08711916 0.58841883 0.94068348 0.43440057 0.84324752 0.43859153\n",
+            " 0.37660937 0.67952178 0.87771521 0.37018481 0.56051135 0.55827186\n",
+            " 0.69925567 0.47744945 0.2775404  0.04714973 0.34525198 0.14823459\n",
+            " 0.84527699 0.67851556 0.15971878 0.93696357 0.84750102 0.63885934\n",
+            " 0.32006062 0.30026379 0.51401742 0.30600501]\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_1385/619314458.py:4: FutureWarning: pandas.value_counts is deprecated and will be removed in a future version. Use pd.Series(obj).value_counts() instead.\n",
+            "  pd.value_counts(cat)\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "[(0.61, 0.8], (0.042, 0.23], (0.42, 0.61], (0.042, 0.23], (0.8, 0.99], ..., (0.23, 0.42], (0.8, 0.99], (0.42, 0.61], (0.61, 0.8], (0.23, 0.42]]\n",
+              "Length: 42\n",
+              "Categories (5, interval[float64, right]): [(0.042, 0.23] < (0.23, 0.42] < (0.42, 0.61] < (0.61, 0.8] <\n",
+              "                                           (0.8, 0.99]]"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 22
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import numpy as np\n",
+        "rn = np.random.rand(2000)\n",
+        "category3 = pd.qcut(rn, 4, labels = ['low', 'med', 'high', 'highest'])\n",
+        "print(category3)\n",
+        "pd.value_counts(category3)\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 316
+        },
+        "id": "Q9wqtoGMqinc",
+        "outputId": "e91953fb-312a-4e6b-a350-7b5af0a9c472"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "['highest', 'low', 'med', 'highest', 'highest', ..., 'high', 'high', 'highest', 'low', 'highest']\n",
+            "Length: 2000\n",
+            "Categories (4, object): ['low' < 'med' < 'high' < 'highest']\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_1385/3560179815.py:5: FutureWarning: pandas.value_counts is deprecated and will be removed in a future version. Use pd.Series(obj).value_counts() instead.\n",
+            "  pd.value_counts(category3)\n"
+          ]
+        },
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "low        500\n",
+              "med        500\n",
+              "high       500\n",
+              "highest    500\n",
+              "Name: count, dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>count</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>low</th>\n",
+              "      <td>500</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>med</th>\n",
+              "      <td>500</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>high</th>\n",
+              "      <td>500</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>highest</th>\n",
+              "      <td>500</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 30
+        }
+      ]
+    }
+  ]
+}
